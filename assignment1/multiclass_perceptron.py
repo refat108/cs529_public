@@ -1,4 +1,4 @@
-from perceptron import Perceptron
+from perceptron_ab import PerceptronAbsorbedBias
 from adaline_gd import AdalineGD
 import numpy as np
 
@@ -19,7 +19,7 @@ class MulticlassPerceptron:
         # Create a perceptron for each of the target classes
         for i in range(self.num_classes):
             if self.model == 'perceptron':
-                self.model_grid[i] = Perceptron(eta=self.eta, n_iter=self.n_iter, random_state=self.random_state)
+                self.model_grid[i] = PerceptronAbsorbedBias(eta=self.eta, n_iter=self.n_iter, random_state=self.random_state)
             elif self.model == 'adaline':
                 self.model_grid[i] = AdalineGD(eta=self.eta, n_iter=self.n_iter, random_state=self.random_state)
 
