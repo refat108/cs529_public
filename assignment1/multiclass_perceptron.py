@@ -61,8 +61,7 @@ class MulticlassPerceptron:
             if pred_value is None:
                 final_preds.append(1)
         # return array as expected shape (same shape as y: (n_samples,) ) 
-        return_array = np.array(final_preds)
-        return return_array.reshape(-1)
+        return np.array(final_preds).reshape(-1)
         
         
 
