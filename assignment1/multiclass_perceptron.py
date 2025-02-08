@@ -3,7 +3,25 @@ from adaline_gd import AdalineGD
 import numpy as np
 
 class MulticlassPerceptron:
+    """
+    Combines n number of perceptron or adaline models where n is the number of classes present in the input y vector
 
+    For each class, instantiate a model that acknowledges the target class as one and the rest as zero.
+
+    In predicting, ask each model for a prediction and return the first found 1
+
+    Parameters
+    ------------
+    eta : float
+      Learning rate (between 0.0 and 1.0)
+    n_iter : int
+      Passes over the training dataset.
+    random_state : int
+      Random number generator seed for random weight 
+      initialization.
+    model: str
+        User choice between perceptron and adaline models (just for fun, assignment calls for perceptron so this is the default)
+    """
     def __init__(self, eta: float = .01, n_iter: int = 50, random_state: int = 1, model: str = 'perceptron'):
         self.eta = eta
         self.n_iter = n_iter
@@ -13,10 +31,11 @@ class MulticlassPerceptron:
     
     def fit(self, X, y):
         # Get total number of classes that should be encoded into integers already
+        # eg. full iris dataset will return len({0,1,2}) = 3
         self.num_classes = len(set(y))
         self.model_grid = {}
 
-        # Create a perceptron for each of the target classes
+        # Create a model for each of the target classes
         for i in range(self.num_classes):
             if self.model == 'perceptron':
                 self.model_grid[i] = PerceptronAbsorbedBias(eta=self.eta, n_iter=self.n_iter, random_state=self.random_state)
@@ -27,7 +46,7 @@ class MulticlassPerceptron:
         for target_class in range(self.num_classes):
             # Set 1 to be the target class
             # eg. if setosa is 0, set setosa to be 1 and set all others to 0
-            # this would make class 0 = 1, class 2 = 0, class 3 = 0
+            # this would make class [0] = 1, [1, 2] = 0
             # this will make it a binary classification again
             new_y = [1 if value == target_class else 0 for value in y]
             
