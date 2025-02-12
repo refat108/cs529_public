@@ -32,18 +32,18 @@ class MulticlassPerceptron:
     def fit(self, X, y):
         # Get total number of classes that should be encoded into integers already
         # eg. full iris dataset will return len({0,1,2}) = 3
-        self.num_classes = len(set(y))
+        self.classes = set(y)
         self.model_grid = {}
 
         # Create a model for each of the target classes
-        for i in range(self.num_classes):
+        for target_class in self.classes:
             if self.model == 'perceptron':
-                self.model_grid[i] = PerceptronAbsorbedBias(eta=self.eta, n_iter=self.n_iter, random_state=self.random_state)
+                self.model_grid[target_class] = PerceptronAbsorbedBias(eta=self.eta, n_iter=self.n_iter, random_state=self.random_state)
             elif self.model == 'adaline':
-                self.model_grid[i] = AdalineGD(eta=self.eta, n_iter=self.n_iter, random_state=self.random_state)
+                self.model_grid[target_class] = AdalineGD(eta=self.eta, n_iter=self.n_iter, random_state=self.random_state)
 
         # For each target class, generate a new_y array for it that replaces the target class with 1 and all others with 0
-        for target_class in range(self.num_classes):
+        for target_class in self.classes:
             # Set 1 to be the target class
             # eg. if setosa is 0, set setosa to be 1 and set all others to 0
             # this would make class [0] = 1, [1, 2] = 0
@@ -60,9 +60,9 @@ class MulticlassPerceptron:
         # For each perceptron trained on each class, give it the 
         # input X array and get predictions
         self.predictions = {}
-        for i in range(self.num_classes):
-            preds = self.model_grid[i].predict(X)
-            self.predictions[i] = preds
+        for target_class in self.classes:
+            preds = self.model_grid[target_class].predict(X)
+            self.predictions[target_class] = preds
        
         final_preds = []
 
@@ -70,7 +70,7 @@ class MulticlassPerceptron:
             pred_value = None
             # for each value in the data, get the first instance of 1
             # found for each perceptron, this will be the predicted value
-            for target_class in range(self.num_classes):
+            for target_class in self.classes:
                 if self.predictions[target_class][i] == 1:
                       final_preds.append(target_class)
                       pred_value = target_class
