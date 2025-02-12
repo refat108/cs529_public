@@ -31,7 +31,7 @@ class MulticlassPerceptron:
     
     def fit(self, X, y):
         # Get total number of classes that should be encoded into integers already
-        # eg. full iris dataset will return len({0,1,2}) = 3
+        # eg. full iris dataset will return set(y) = {0,1,2}
         self.classes = set(y)
         self.model_grid = {}
 
