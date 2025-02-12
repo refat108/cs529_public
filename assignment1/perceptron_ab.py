@@ -42,12 +42,11 @@ class PerceptronAbsorbedBias:
         self : object
         
         """
-
-        rgen = np.random.RandomState(self.random_state)
-        initial_weights = rgen.normal(loc=0.0, scale=0.01,
-                              size=X.shape[1])
         # extend the weight vector to include the bias as the last element
-        self.w_ = np.append(initial_weights, np.float64(0.))
+        # this will result in the new shape
+        rgen = np.random.RandomState(self.random_state)
+        self.w_ = rgen.normal(loc=0.0, scale=0.01,
+                              size=X.shape[1] + 1)
         
         # Add a 1 to the feature vector
         X_new = [np.append(x, 1) for x in X]
@@ -70,7 +69,7 @@ class PerceptronAbsorbedBias:
     def internal_predict_(self, X):
         """
         Return class label after unit step
-        Used internally as the input X will already be modified
+        Used internally as the input X will already be modified by fit
         """
         return np.where(self.net_input(X) >= 0.0, 1, 0)
     
