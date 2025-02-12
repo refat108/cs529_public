@@ -62,6 +62,36 @@ class AdalineSGD:
             self.losses_.append(avg_loss)
         return self
     
+    def fit_mini_batch_SGD(self, X, y, batch_size):
+        """
+        X: {array-like}, shape = [n_samples, n_features]
+        y: {array-like}, shape = [n_samples]
+        Uses mini-batch gradient descent per number 4 in assignment one
+        """
+
+        self._initialize_weights(X.shape[1])
+        self.b_ = np.float64(0.)
+        self.losses_ = []
+        for _ in range(self.n_iter):
+            # shuffle X and y
+            shuffled_X, shuffled_y = self.shuffle_batch(X, y, batch_size)
+
+            # Do remaining calculations on batch rather than the entire set
+            net_input = self.net_input(shuffled_X)
+            output = self.activation(net_input)
+            errors = (shuffled_y - output)
+            self.w_ += self.eta * 2.0 * shuffled_X.T.dot(errors) / shuffled_X.shape[0]
+
+            self.b_ += self.eta * 2.0 * errors.mean()
+            loss = (errors**2).mean()
+            self.losses_.append(loss)
+        return self
+    
+    def shuffle_batch(self, X, y, batch_size):
+        """Shuffle training data using batch_size"""
+        r = self.rgen.permutation(batch_size)
+        return X[r], y[r]
+    
     def partial_fit(self, X, y):
         """Fit training data without reinitializing the weights"""
         if not self.w_initialized:
