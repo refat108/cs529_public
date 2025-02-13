@@ -87,7 +87,7 @@ class AdalineSGD:
             self.losses_.append(loss)
         return self
     
-    def shuffle_batch(self, X, y, batch_size):
+    def shuffle_batch(self, X, y, batch_size: int = 32):
         """Shuffle training data using batch_size"""
         r = self.rgen.permutation(batch_size)
         return X[r], y[r]
