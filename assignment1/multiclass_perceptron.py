@@ -27,6 +27,7 @@ class MulticlassPerceptron:
         self.n_iter = n_iter
         self.random_state = random_state
         self.model = model
+        self.errors_ = {}
 
     
     def fit(self, X, y):
@@ -52,6 +53,7 @@ class MulticlassPerceptron:
             
             # Train the perceptron for this target class
             self.model_grid[target_class] = self.model_grid[target_class].fit(X, new_y)
+            self.errors_[int(target_class)] = self.model_grid[target_class].errors_
     
 
 
