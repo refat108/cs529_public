@@ -82,4 +82,3 @@ class PerceptronAbsorbedBias:
         """
         X_new = [np.append(x, 1) for x in X]
         return np.where(self.net_input(X_new) >= 0.0, 1, 0)
-
