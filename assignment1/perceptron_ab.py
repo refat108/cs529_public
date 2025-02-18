@@ -1,3 +1,16 @@
+"""
+Assignment One
+
+CS529
+
+Adrien Clay
+
+Refat Mishuk
+
+Christopher Jarek
+
+Thomas Hynes
+"""
 import numpy as np
 class PerceptronAbsorbedBias:
     """Perceptron classifier.

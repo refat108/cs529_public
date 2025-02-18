@@ -1,3 +1,16 @@
+"""
+Assignment One
+
+CS529
+
+Adrien Clay
+
+Refat Mishuk
+
+Christopher Jarek
+
+Thomas Hynes
+"""
 from perceptron_ab import PerceptronAbsorbedBias
 from adaline_gd import AdalineGD
 import numpy as np
