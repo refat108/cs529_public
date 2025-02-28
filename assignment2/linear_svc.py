@@ -1,31 +1,25 @@
+"""
+CS 529
+Adrien Clay
+-- add names --
+"""
 import numpy as np
 class LinearSVC:
 
     """
-    ADAptive LInear NEuron classifier.
-    
-    Parameters
-    ------------
-    eta : float
-        Learning rate (between 0.0 and 1.0)
-    n_iter : int
-        Passes over the training dataset.
-    random_state : int
-        Random number generator seed for random weight initialization.
-    
-    Attributes
-    -----------
-    w_ : 1d-array
-        Weights after fitting.
-    b_ : Scalar  
-        Bias unit after fitting.
-    losses_ : list
-      Mean squared error loss function values in each epoch.
+    LinearSVC Classifier
 
-      """
+    params:
+
+    eta: Learning Rate (Float)
+    n_iter: Number of iterations to train
+    random_state: Random state for random variables
+    C: Regularization paramter
+    l2_param: Regularization Rate
+    """
     
 
-    def __init__(self, eta: float = .001, n_iter: int = 50, random_state: int = 1, C: float = .1, l2_param: int = .01):
+    def __init__(self, eta: float = .0001, n_iter: int = 50, random_state: int = 1, C: float = .1, l2_param: int = .1):
         self.eta = eta
         self.n_iter = n_iter
         self.random_state = random_state
@@ -46,8 +40,22 @@ class LinearSVC:
         for _ in range(self.n_iter):
             net_input = self.net_input(X)
             
+            # Compute hinge loss based on information in slides
+            # Li = max{0, 1 - y * net_input}
+            Li = np.where(y * net_input >= 1, 0, 1 - y * net_input)
+            N = len(y)
+            # L2 = lambda/2n * sum(w^2)
+            l2_norm = self.l2_param * (1/(2 * N)) * np.sum(self.w_**2)
+            loss = (self.C / N) * np.sum(Li) + l2_norm
 
-            
+            for i in range(N):
+                # For each misclassified sample, utilize the derivative of the cost function with respect to w
+                # to update the sample
+                if (1 - y[i] * self.net_input(X[i])) > 0:
+                    self.w_ = self.w_ - self.eta * (-(y[i] * X[i])) # derivative of hinge loss (dl/dw from slides)
+                    self.b_ = self.b_ - (self.eta * y[i]) # dl\db from slides
+
+            self.losses_.append(loss)
         return self
     def net_input(self, X):
         """Calculate Net Input"""
