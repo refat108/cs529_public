@@ -1,7 +1,8 @@
 """
 CS 529
 Adrien Clay
--- add names --
+Thomas Hynes
+-add names
 """
 import numpy as np
 class LinearSVC:
