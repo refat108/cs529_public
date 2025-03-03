@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 from sklearn.svm import LinearSVC
 from make_classification import make_classification
+import matplotlib.pyplot as plt
 
 def eval(X_train, X_test, y_train, y_test, dual):
     model = LinearSVC(dual=dual, loss='squared_hinge' if not dual else 'hinge', random_state=42)
@@ -37,6 +38,32 @@ def main():
     out = pd.DataFrame(results, columns=["D", "N", "Time Primal", "Accuracy Primal", "Time Dual", "Accuracy Dual"])
     out.to_csv("svm_comparison_results.csv", index=False)
     print(out)
+
+    # Times
+    plt.figure(figsize=(10, 5))
+    plt.bar(out.index - 0.2, out["Time Primal"], width=0.4, label="Time Primal", color='blue')
+    plt.bar(out.index + 0.2, out["Time Dual"], width=0.4, label="Time Dual", color='red')
+    plt.xlabel("Dataset")
+    plt.ylabel("Training Time (seconds)")
+    plt.title("Time")
+    plt.legend()
+    plt.xticks(out.index, [f"d={d}, n={n}" for d, n in zip(out["D"], out["N"])], rotation=45, ha="right")
+    plt.tight_layout()
+    plt.savefig("svm_training_time_plot.png")
+    plt.show()
+
+    # Accuracy
+    plt.figure(figsize=(10, 5))
+    plt.bar(out.index, out["Accuracy Primal"], width=0.4, label="Time Primal", color='blue')
+    plt.bar(out.index, out["Accuracy Dual"], width=0.4, label="Time Dual", color='red')
+    plt.xlabel("Dataset")
+    plt.ylabel("Accuracy")
+    plt.title("Accuracy")
+    plt.legend()
+    plt.xticks(out.index, [f"d={d}, n={n}" for d, n in zip(out["D"], out["N"])], rotation=45, ha="right")
+    plt.tight_layout()
+    plt.savefig("svm_accuracy_plot.png")
+    plt.show()
 
 if __name__ == "__main__":
     main()
