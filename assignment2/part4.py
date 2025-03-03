@@ -49,20 +49,20 @@ def main():
     plt.legend()
     plt.xticks(out.index, [f"d={d}, n={n}" for d, n in zip(out["D"], out["N"])], rotation=45, ha="right")
     plt.tight_layout()
-    plt.savefig("svm_training_time_plot.png")
+    plt.savefig("time_plot.png")
     plt.show()
 
     # Accuracy
     plt.figure(figsize=(10, 5))
-    plt.bar(out.index, out["Accuracy Primal"], width=0.4, label="Time Primal", color='blue')
-    plt.bar(out.index, out["Accuracy Dual"], width=0.4, label="Time Dual", color='red')
+    plt.bar(out.index-0.2, out["Accuracy Primal"], width=0.4, label="Time Primal", color='blue')
+    plt.bar(out.index+0.2, out["Accuracy Dual"], width=0.4, label="Time Dual", color='red')
     plt.xlabel("Dataset")
     plt.ylabel("Accuracy")
     plt.title("Accuracy")
     plt.legend()
     plt.xticks(out.index, [f"d={d}, n={n}" for d, n in zip(out["D"], out["N"])], rotation=45, ha="right")
     plt.tight_layout()
-    plt.savefig("svm_accuracy_plot.png")
+    plt.savefig("accuracy_plot.png")
     plt.show()
 
 if __name__ == "__main__":
