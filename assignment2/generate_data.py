@@ -1,4 +1,11 @@
 """
+Adrien Clay
+
+Christopher Jarek
+
+Thomas Hynes
+
+Refat Mishuk
 run as python generate_data.py
 
 will generate 25 files in a ./data dir

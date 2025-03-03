@@ -6,6 +6,12 @@ Assignment 2
 
 Adrien Clay
 
+Christopher Jarek
+
+Thomas Hynes
+
+Refat Mishuk
+
 """
 import numpy as np
 from sklearn.model_selection import train_test_split

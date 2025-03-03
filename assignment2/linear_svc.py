@@ -1,8 +1,12 @@
 """
 CS 529
 Adrien Clay
+
+Christopher Jarek
+
 Thomas Hynes
--add names
+
+Refat Mishuk
 """
 import numpy as np
 class LinearSVC:
