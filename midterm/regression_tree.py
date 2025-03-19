@@ -9,21 +9,28 @@ class Node:
         self.value = value  # Leaf node value (mean target value in this region)
 
 class RegressionTree:
-    def __init__(self, max_depth=None, min_samples_leaf=1, complexity_control='depth'):
+    def __init__(self, X, y, max_depth=None, min_samples_leaf=1, complexity_control='depth'):
         self.max_depth = max_depth
         self.min_samples_leaf = min_samples_leaf
         self.complexity_control = complexity_control
-        self.root = None
-
-    def fit(self, X, y):
         self.root = self._build_tree(X, y, depth=0)
+        
+
+    def get_height(self, next: Node = None):
+        if next is None:
+            return 0
+        
+        left_height = self.get_height(next.left)
+        right_height = self.get_height(next.right)
+
+        return 1 + np.max([left_height, right_height])
 
     def _build_tree(self, X, y, depth):
         num_samples, num_features = X.shape
-
         # Stopping conditions
         if num_samples <= self.min_samples_leaf:
             return Node(value=np.mean(y))
+        
         if self.max_depth is not None and depth >= self.max_depth:
             return Node(value=np.mean(y))
 
@@ -35,7 +42,6 @@ class RegressionTree:
         # Partition data
         left_indices = X[:, best_feature] <= best_threshold
         right_indices = ~left_indices
-        
         left_subtree = self._build_tree(X[left_indices], y[left_indices], depth + 1)
         right_subtree = self._build_tree(X[right_indices], y[right_indices], depth + 1)
 
@@ -92,21 +98,3 @@ class RegressionTree:
                 node = node.right
         path.append(f"Predict: {node.value}")
         return path
-
-# Sample dataset
-X = np.array([[2.5], [3.5], [4.5], [5.5], [6.5]])
-y = np.array([1, 2, 2, 3, 3])
-
-# Train the regression tree
-tree = RegressionTree(max_depth=3, min_samples_leaf=1)
-tree.fit(X, y)
-
-# Predict
-sample = np.array([[4.0]])
-prediction = tree.predict(sample)
-print(f"Prediction: {prediction[0]}")
-
-# Decision Path
-path = tree.decision_path(sample[0])
-print("Decision Path:", " -> ".join(path))
-
