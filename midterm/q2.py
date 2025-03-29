@@ -12,7 +12,8 @@ def evaluate_q2(random_state: int = 42):
     results = []
     # No limitation
     start = time.time()
-    reg1 = RegressionTree(X_train, y_train)
+    reg1 = RegressionTree()
+    reg1.fit(X_train, y_train)
     end = time.time()
 
     preds = reg1.predict(X_test)
@@ -27,7 +28,8 @@ def evaluate_q2(random_state: int = 42):
     three_quarter = np.round(reg1.get_height(reg1.root) * (3/4))
 
     start = time.time()
-    reg2 = RegressionTree(X_train, y_train, max_depth=half_height)
+    reg2 = RegressionTree(max_depth=half_height)
+    reg2.fit(X_train, y_train)
     end = time.time()
 
     preds = reg2.predict(X_test)
@@ -39,7 +41,8 @@ def evaluate_q2(random_state: int = 42):
     })
     # 3/4 of the obtained height
     start = time.time()
-    reg3 = RegressionTree(X_train, y_train, max_depth=three_quarter)
+    reg3 = RegressionTree(max_depth=three_quarter)
+    reg3.fit(X_train, y_train)
     end = time.time()
 
     preds = reg3.predict(X_test)
@@ -52,7 +55,8 @@ def evaluate_q2(random_state: int = 42):
     leaf_sizes = [2, 4, 8]
     for min_samples_leaf in leaf_sizes:
         start = time.time()
-        reg = RegressionTree(X=X_train, y=y_train, min_samples_leaf=min_samples_leaf)
+        reg = RegressionTree(min_samples_leaf=min_samples_leaf)
+        reg.fit(X_train, y_train)
         end = time.time()
 
         preds = reg.predict(X_test)
