@@ -9,7 +9,7 @@ def q4_data(num_points = 100, add_noise = False):
     for _ in range(num_points):
         xk_1_n = .9 * xk_1 + .2 * xk_2
         xk_2_n = .2 * xk_1 + .9 * xk_2
-        data_dict.append({ 'xk_1': xk_1, 'xk_2': xk_2, 'delta_xk_1': xk_1_n - xk_1, 'delta_xk_2': xk_2_n - xk_2})
+        data_dict.append({ 'xk_1': xk_1, 'xk_2': xk_2, 'xk_1_n': xk_1_n, 'xk_2_n': xk_2_n })
         xk_1 = xk_1_n
         xk_2 = xk_2_n
  
