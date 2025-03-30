@@ -1,6 +1,6 @@
 import time
 from regression_tree import RegressionTree
-from sklearn.metrics import root_mean_squared_error
+from sklearn.metrics import mean_absolute_error
 from sklearn.model_selection import train_test_split
 import numpy as np
 def evaluate_q2(random_state: int = 42):
@@ -20,7 +20,7 @@ def evaluate_q2(random_state: int = 42):
     results.append({
         'Model': 'No Limit Regression',
         'Time': end - start,
-        'RMSE': root_mean_squared_error(y_test, preds),
+        'MAE': mean_absolute_error(y_test, preds),
         'Height': reg1.get_height(reg1.root)
     })
     # 1/2 of the obtained height
@@ -36,7 +36,7 @@ def evaluate_q2(random_state: int = 42):
     results.append({
         'Model': '1/2 Of Obtained Height',
         'Time': end - start,
-        'RMSE': root_mean_squared_error(y_test, preds),
+        'MAE': mean_absolute_error(y_test, preds),
         'Height': reg2.get_height(reg2.root)
     })
     # 3/4 of the obtained height
@@ -49,7 +49,7 @@ def evaluate_q2(random_state: int = 42):
     results.append({
         'Model': '3/4 Of Obtained Height',
         'Time': end - start,
-        'RMSE': root_mean_squared_error(y_test, preds),
+        'MAE': mean_absolute_error(y_test, preds),
         'Height': reg3.get_height(reg3.root)
     })
     leaf_sizes = [2, 4, 8]
@@ -64,7 +64,7 @@ def evaluate_q2(random_state: int = 42):
         results.append({
         'Model': f'{min_samples_leaf} Samples Per Leaf',
             'Time': end - start,
-            'RMSE': root_mean_squared_error(y_test, preds),
+            'MAE': mean_absolute_error(y_test, preds),
             'Height': reg.get_height(reg.root) 
         })
     
