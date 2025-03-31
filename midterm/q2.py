@@ -1,3 +1,13 @@
+"""
+CS 529
+Adrien Clay
+
+Christopher Jarek
+
+Thomas Hynes
+
+Refat Mishuk
+"""
 import time
 from regression_tree import RegressionTree
 from sklearn.metrics import mean_absolute_error

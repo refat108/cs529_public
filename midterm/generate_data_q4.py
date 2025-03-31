@@ -1,3 +1,13 @@
+"""
+CS 529
+Adrien Clay
+
+Christopher Jarek
+
+Thomas Hynes
+
+Refat Mishuk
+"""
 import pandas as pd
 import numpy as np
 
