@@ -4,6 +4,7 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_absolute_error
 from regression_tree import RegressionTree
+
 def tune_tree(X, y, random_state = 42):
     max_depth = np.arange(1, 100, 2)
     min_samples_leaf = np.arange(1, 50, 2)

@@ -34,6 +34,7 @@ class RegressionTree:
         right_subtree = self._build_tree(X[right_indices], y[right_indices], depth + 1)
 
         return Node(feature=best_feature, threshold=best_threshold, left=left_subtree, right=right_subtree)
+
     def get_height(self, next: Node = None):
         if next is None:
             return 0
@@ -42,6 +43,7 @@ class RegressionTree:
         right_height = self.get_height(next.right)
 
         return 1 + np.max([left_height, right_height])
+
     def _find_best_split(self, X, y):
         num_samples, num_features = X.shape
         best_feature, best_threshold, best_sse = None, None, float('inf')
