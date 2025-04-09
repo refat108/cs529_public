@@ -8,6 +8,7 @@ from sklearn.metrics import accuracy_score
 import numpy as np
 import pandas as pd
 import idx2numpy
+import sys
 
 def train_loop(train_images, train_labels, test_images, test_labels):
     
@@ -23,9 +24,9 @@ def train_loop(train_images, train_labels, test_images, test_labels):
     kernels = ['linear', 'rbf', 'poly']
 
     # Param grid for GridSearchCV
-    c_values = np.logspace(-4, 4, 8)
-    degree = np.arange(1,9)
-    gamma = [.0001, .001, .01, .1 , 1, 5, 10, 100]
+    c_values = [.001, .01, .1, 1]
+    degree = np.arange(1,5)
+    gamma = [.0001, .001, .01, .1]
     param_grid_linear = {
         'svc__C': c_values
     }
@@ -60,7 +61,9 @@ def train_loop(train_images, train_labels, test_images, test_labels):
             search = GridSearchCV(pipe, current_params, n_jobs=-1, cv=3, verbose=2)
             search.fit(train_images, train_labels)
             best_c = search.best_params_['svc__C']
-            best_gamma = None if kernel != 'rbf' else search.best_params_['svc__gamma']
+            best_gamma = None
+            if kernel == 'rbf' or kernel == 'poly':
+                best_gamma = search.best_params_['svc__gamma']
             best_degree = None if kernel != 'poly' else search.best_params_['svc__degree']
             
             best_pipe = search.best_estimator_
@@ -84,10 +87,23 @@ def main(train_images, train_labels, test_images, test_labels):
 
 
 if __name__ == '__main__':
-    train_images = idx2numpy.convert_from_file('./mnist/train-images-idx3-ubyte')
-    train_labels = idx2numpy.convert_from_file('./mnist/train-labels-idx1-ubyte')
-    test_images = idx2numpy.convert_from_file('./mnist/t10k-images-idx3-ubyte')
-    test_labels = idx2numpy.convert_from_file('./mnist/t10k-labels-idx1-ubyte')
+    samples = None
+    
+    print("Type the number of images to train on:")
+    while samples is None:
+        try:
+            samples = int(input())
+        except:
+            
+            print("Please use integers only")
+
+    print("----------------------------------------")
+    print(f"Using {samples} images from each set")
+    print("----------------------------------------")
+    train_images = idx2numpy.convert_from_file('./mnist/train-images-idx3-ubyte')[0:samples]
+    train_labels = idx2numpy.convert_from_file('./mnist/train-labels-idx1-ubyte')[0:samples]
+    test_images = idx2numpy.convert_from_file('./mnist/t10k-images-idx3-ubyte')[0:samples]
+    test_labels = idx2numpy.convert_from_file('./mnist/t10k-labels-idx1-ubyte')[0:samples]
 
 
     print ("Training MNIST")
@@ -95,10 +111,10 @@ if __name__ == '__main__':
     df_mnist.to_csv("minst_train_result.csv")
 
 
-    train_images = idx2numpy.convert_from_file('./fashion/train-images-idx3-ubyte')
-    train_labels = idx2numpy.convert_from_file('./fashion/train-labels-idx1-ubyte')
-    test_images = idx2numpy.convert_from_file('./fashion/t10k-images-idx3-ubyte')
-    test_labels = idx2numpy.convert_from_file('./fashion/t10k-labels-idx1-ubyte')
+    train_images = idx2numpy.convert_from_file('./fashion/train-images-idx3-ubyte')[0:samples]
+    train_labels = idx2numpy.convert_from_file('./fashion/train-labels-idx1-ubyte')[0:samples]
+    test_images = idx2numpy.convert_from_file('./fashion/t10k-images-idx3-ubyte')[0:samples]
+    test_labels = idx2numpy.convert_from_file('./fashion/t10k-labels-idx1-ubyte')[0:samples]
 
 
     print("Training Fashion MNIST")
