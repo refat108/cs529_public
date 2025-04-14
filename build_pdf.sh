@@ -1,2 +1,2 @@
 #! /bin/bash
-jupyter nbconvert --to pdf ./midterm/midterm.ipynb --template latex_authentic
+jupyter nbconvert --to pdf ./assignment3/report.ipynb --template latex_authentic
