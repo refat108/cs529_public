@@ -49,7 +49,7 @@ class BaseModel:
             self.model = net
         
         
-        optimizer = torch.optim.Adam(self.model.parameters(), lr=0.00001)
+        optimizer = torch.optim.Adam(self.model.parameters(), lr=self.learning_rate)
 
         epochs = 50
 
@@ -64,7 +64,7 @@ class BaseModel:
                 loss.backward()
                 total_loss += loss.item()
                 optimizer.step()
-                net.zero_grad()
+                self.model.zero_grad()
 
             print(f"Epoch {epoch + 1}: Training Loss = {total_loss}")
 
