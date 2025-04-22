@@ -11,6 +11,8 @@ class BaseModel:
         self.dropout = dropout
         self.loss = loss
         self.model = None
+        self.loss_function = torch.nn.BCELoss()
+        self.train_loss = []
 
     def fit(self, train_data: DataLoader, init_shape, epochs = 50):
         if self.model == None:
@@ -21,35 +23,66 @@ class BaseModel:
             torch.nn.ReLU(),
             torch.nn.Linear(64, 64),
             torch.nn.ReLU(),
-            torch.nn.Linear(64, 10),
-            torch.nn.Softmax(dim=1)
+            torch.nn.Linear(64, 64),
+            torch.nn.ReLU(),
+            torch.nn.Linear(64, 64),
+            torch.nn.ReLU(),
+            torch.nn.Linear(64, 64),
+            torch.nn.ReLU(),
+            torch.nn.Linear(64, 64),
+            torch.nn.ReLU(),
+            torch.nn.Linear(64, 64),
+            torch.nn.ReLU(),
+            torch.nn.Linear(64, 64),
+            torch.nn.ReLU(),
+            torch.nn.Linear(64, 64),
+            torch.nn.ReLU(),
+            torch.nn.Linear(64, 64),
+            torch.nn.ReLU(),
+            torch.nn.Linear(64, 64),
+            torch.nn.ReLU(),
+            torch.nn.Linear(64, 64),
+            torch.nn.ReLU(),
+            torch.nn.Linear(64, 1),
+            torch.nn.Sigmoid()
         )
             self.model = net
         
-        L = torch.nn.CrossEntropyLoss()
-        if self.loss == 'adam':
-            optimizer = torch.optim.Adam(self.model.parameters(), lr=self.learning_rate)
-        elif self.loss == 'sgd':
-            optimizer = torch.optim.SGD(self.model.parameters(), lr=self.learning_rate)
+        
+        optimizer = torch.optim.Adam(self.model.parameters(), lr=0.00001)
 
-        train_loss = []
+        epochs = 50
 
 
         for epoch in range(epochs):
-            sys.stdout.write(f"\rEpoch {epoch + 1}/{epochs}")
+            total_loss = 0.0
+            self.model.train()
             for (x, y) in train_data:
-                output = self.model.forward(x.view(-1, init_shape))
-                loss = L(output, y)
-                train_loss.append(loss)
-
+                output = self.model(x)
+                loss = self.loss_function(output.reshape(-1).float(), y.float())
+                self.train_loss.append(loss)
                 loss.backward()
+                total_loss += loss.item()
                 optimizer.step()
-                self.model.zero_grad()
-            sys.stdout.flush()
+                net.zero_grad()
 
-    def predict(self, X: Tensor):
-        if self.model == None:
-            raise Exception("Model not instantiated. Fit before using predict.")
-        preds = self.model(X)
-        classes = torch.argmax(preds, dim=1)
-        return classes
+            print(f"Epoch {epoch + 1}: Training Loss = {total_loss}")
+
+    def evaluate(self, test_data: DataLoader):
+        size = len(test_data.dataset)
+
+        self.model.eval()
+        test_loss = 0
+        correct = 0
+
+        with torch.no_grad():
+            for (x, y) in test_data:
+                y_predicted = self.model(x)
+
+                test_loss += self.loss_function(y_predicted.reshape(-1).float(), y.float()).item()
+                pred = (y_predicted > .5).int()
+                correct += pred.eq(y.view_as(pred)).sum().item()
+        test_loss /= len(test_data.dataset)
+        acc = 100. * correct / size
+        print(f"Test Accuracy: {correct}/{size} ({acc}%)")
+        return acc
