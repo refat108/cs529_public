@@ -2,16 +2,21 @@ import torch
 from torch.utils.data import DataLoader
 from torch import Tensor
 import sys
+import time
 
 class FNNWithDropout:
 
 
-    def __init__(self, init_shape: int, learning_rate: float = .0001, weight_decay: float = 0, probability: int = .5,):
+    def __init__(self, init_shape: int, learning_rate: float = .0001, weight_decay: float = 0, dropout_prob = .3):
         self.learning_rate = learning_rate;
         self.weight_decay = weight_decay
         self.init_shape = init_shape
-        self.model = self.init_model_(probability)
-        self.loss_function = torch.nn.BCELoss()
+        self.model = self.init_model_(dropout_prob=.3)
+        self.loss_function = torch.nn.CrossEntropyLoss()
+        self.train_loss = []
+        self.train_accuracy = []
+        self.train_time = 0
+
 
 
 
@@ -20,31 +25,41 @@ class FNNWithDropout:
 
     def fit(self, train_data: DataLoader, epochs = 50, verbose = 0):
         
-        train_loss = []
-
+        size = len(train_data.dataset)
         optimizer = torch.optim.Adam(self.model.parameters(), lr=self.learning_rate, weight_decay=self.weight_decay)
+        start = time.time()
         for epoch in range(epochs):
             total_loss = 0.0
+            correct = 0
             if verbose == 0:
                 sys.stdout.write(f"\rEpoch {epoch + 1}/{epochs}")
             self.model.train()
             for (x, y) in train_data:
                 output = self.model(x)
-                loss = self.loss_function(output.reshape(-1).float(), y.float())
-                train_loss.append(loss)
+
+                pred = torch.argmax(output, dim=1)
+                correct += (pred == y).sum()
+
+                loss = self.loss_function(output, y)
                 loss.backward()
                 total_loss += loss.item()
                 optimizer.step()
                 self.model.zero_grad()
+            accuracy = 100. * correct / size
+            self.train_accuracy.append(accuracy)
             if verbose == 1:
-                print(f"Epoch {epoch + 1}/{epochs}: Training Loss = {total_loss}")
+                print(f"Epoch {epoch + 1}/{epochs}: Training Loss = {total_loss} | Accuracy: {accuracy}")
+                self.train_loss.append(total_loss)
             else:
                 sys.stdout.flush()
-        print()
+        end = time.time()
+        self.train_time = end - start
+        if verbose == 0 or verbose == 1:
+            print()
 
     def predict(self, input: Tensor):
         output = self.model(input)
-        preds = (output > .5).int()
+        preds = (torch.sigmoid(output) > .5).float()
         return preds
     
     def evaluate(self, test_data: DataLoader):
@@ -56,45 +71,41 @@ class FNNWithDropout:
 
         with torch.no_grad():
             for (x, y) in test_data:
-                y_predicted = self.model(x)
+                output = self.model(x)
 
-                test_loss += self.loss_function(y_predicted.reshape(-1).float(), y.float()).item()
-                pred = (y_predicted > .5).int()
-                correct += pred.eq(y.view_as(pred)).sum().item()
+                test_loss += self.loss_function(output, y)
+                pred = torch.argmax(output, dim=1)
+                correct += (pred == y).sum()
         test_loss /= len(test_data.dataset)
-        accuracy = 100. * correct / size
-        print("------------------------------------------------")
-        print(f"Test Accuracy: {correct}/{size} ({accuracy}%)")
-        print("------------------------------------------------")
+        accuracy = float(100. * correct / size)
         return accuracy
 
+    def reset_weights(self):
 
+        for layer in self.model.children():
+            if hasattr(layer, 'reset_parameters'):
+                print(f'Reset trainable parameters of layer = {layer}')
+                layer.reset_parameters()
 
-    def init_model_(self, probability: float):
+    def save_model(self, path: str):
+        torch.save(self.model.state_dict(), path)
 
-            
+    def init_model_(self, dropout_prob = .3): 
         model = torch.nn.Sequential(
-                torch.nn.Linear(self.init_shape, 128),
-                torch.nn.ReLU(),
-                torch.nn.Dropout(p=probability),
-                torch.nn.Linear(128, 128),
-                torch.nn.ReLU(),
-                torch.nn.Dropout(p=probability),
-                torch.nn.Linear(128, 64),
-                torch.nn.ReLU(),
-                torch.nn.Dropout(p=probability),
-                torch.nn.Linear(64, 32),
-                torch.nn.ReLU(),
-                torch.nn.Dropout(p=probability),
-                torch.nn.Linear(32, 32),
-                torch.nn.ReLU(),
-                torch.nn.Dropout(p=probability),
-                torch.nn.Linear(32, 1),
-                torch.nn.ReLU(),
-                torch.nn.Sigmoid()
-            )
+        torch.nn.Dropout(p=dropout_prob),
+        torch.nn.Linear(self.init_shape, 64),
+        torch.nn.ReLU(),
+        torch.nn.Dropout(p=dropout_prob),
+        torch.nn.Linear(64, 64),
+        torch.nn.ReLU(),
+        torch.nn.Linear(64, 64),
+        torch.nn.ReLU(),
+        torch.nn.Linear(64, 32),
+        torch.nn.ReLU(),
+        torch.nn.Dropout(p=dropout_prob),
+        torch.nn.Linear(32, 2),
+        torch.nn.Softmax(dim=1)
+        )
         return model
     
 
-    
-            

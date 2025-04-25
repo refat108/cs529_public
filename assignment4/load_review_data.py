@@ -42,13 +42,15 @@ def load_review_data(subset: int = 0) -> ReviewData:
     
     X_train, X_test, y_train, y_test = train_test_split(df['review'].values, df['sentiment'].values, test_size=.3, random_state=RANDOM_SEED, stratify=df['sentiment'].values)
 
-    tfidf = TfidfVectorizer(strip_accents=None, lowercase=False, preprocessor=None, tokenizer=tokenize_porter)
+    tfidf = TfidfVectorizer(strip_accents=None, lowercase=False, preprocessor=None)
 
     X_train = tfidf.fit_transform(X_train)
     X_test = tfidf.transform(X_test)
 
     X_train = torch.tensor(X_train.toarray(), dtype=torch.float32)
     y_train = torch.from_numpy(y_train)
+
+    print("Class Distribution:", torch.bincount(y_train))
 
     X_test = torch.tensor(X_test.toarray(), dtype=torch.float32)
     y_test = torch.from_numpy(y_test)
@@ -57,7 +59,7 @@ def load_review_data(subset: int = 0) -> ReviewData:
     train_data = DataLoader(train_dataset, batch_size=128, drop_last=False, shuffle=True)
 
     test_dataset = ReviewDataset(X_test, y_test)
-    test_data = DataLoader(test_dataset, batch_size=128)
+    test_data = DataLoader(test_dataset, batch_size=128, drop_last=False, shuffle=True)
 
     init_shape = X_train.shape[1]
 

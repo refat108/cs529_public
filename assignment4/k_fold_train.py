@@ -8,52 +8,6 @@ import os
 
 
 
-def reset_weights(m):
-
-    for layer in m.children():
-        if hasattr(layer, 'reset_parameters'):
-            print(f'Reset trainable parameters of layer = {layer}')
-            layer.reset_parameters()
-
-class SimpleFNN(nn.Module):
-
-    def __init__(self, init_shape: int):
-        super().__init__()
-        self.layers = nn.Sequential(
-        torch.nn.Linear(init_shape, 64),
-        torch.nn.ReLU(),
-        torch.nn.Linear(64, 64),
-        torch.nn.ReLU(),
-        torch.nn.Linear(64, 64),
-        torch.nn.ReLU(),
-        torch.nn.Linear(64, 64),
-        torch.nn.ReLU(),
-        torch.nn.Linear(64, 64),
-        torch.nn.ReLU(),
-        torch.nn.Linear(64, 64),
-        torch.nn.ReLU(),
-        torch.nn.Linear(64, 64),
-        torch.nn.ReLU(),
-        torch.nn.Linear(64, 64),
-        torch.nn.ReLU(),
-        torch.nn.Linear(64, 64),
-        torch.nn.ReLU(),
-        torch.nn.Linear(64, 64),
-        torch.nn.ReLU(),
-        torch.nn.Linear(64, 64),
-        torch.nn.ReLU(),
-        torch.nn.Linear(64, 64),
-        torch.nn.ReLU(),
-        torch.nn.Linear(64, 64),
-        torch.nn.ReLU(),
-        torch.nn.Linear(64, 1),
-        torch.nn.Sigmoid()
-        )
-    def forward(self, x):
-        '''Forward Pass'''
-        return self.layers(x)
-
-
 if __name__ == '__main__':
     
     try:
@@ -61,9 +15,9 @@ if __name__ == '__main__':
     except:
         pass
     k_folds = 5
-    num_epochs = 25
+    num_epochs = 50
     print("Loading Data...")
-    data = load_review_data(20000)
+    data = load_review_data(1000)
     print("Data Loaded.")
     loss_function = nn.BCELoss()
 
@@ -88,56 +42,28 @@ if __name__ == '__main__':
 
 
 
-        model = SimpleFNN(init_shape)
+        model = FNN(init_shape, learning_rate=.0001, weight_decay=1e-5)
+        model.reset_weights()
 
-        model.apply(reset_weights)
-
-        optimizer = torch.optim.Adam(model.parameters(), lr=1e-4)
-
-        for epoch in range(0, num_epochs):
-            current_loss = 0.0
-
-            for i, (input, targets) in enumerate(train_data, 0):
-
-                optimizer.zero_grad()
-
-                outputs = model(input)
-
-                loss = loss_function(outputs.reshape(-1).float(), targets.float())
-
-                loss.backward()
-
-                optimizer.step()
-
-                current_loss += loss.item()
+        model.fit(train_data, epochs=num_epochs)
 
                
-        print("Training process has finished. Saving trained modell.")
+        print("Training process has finished. Saving trained model.")
 
         print("Starting Testing")
 
 
         save_path = f'./k_fold_models/model-fold-{fold}.pth'
-        torch.save(model.state_dict(), save_path)
+        model.save_model(save_path)
 
         correct, total = 0, 0
 
-        with torch.no_grad():
-            for i, data in enumerate(test_data, 0):
-
-                inputs, targets = data
-
-                outputs = model(inputs)
-
-                predicted = (outputs > .5).int()
-
-                total += targets.size(0)
-                correct += (predicted == targets).sum().item()
+        accuracy = model.evaluate(test_data)
 
 
-            print("Accuracy for fold %d: %d %%" % (fold, 100.0 * correct / total))
-            print("-"*10)
-            results[fold] = 100.0 * (correct / total)
+        print("Accuracy for fold %d: %d %%" % (fold, accuracy))
+        print("-"*10)
+        results[fold] = accuracy
 
     print(f'K-FOLD CROSS VALIDATION RESULTS FOR {k_folds} FOLDS')
     print('-'*10)
