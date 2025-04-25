@@ -23,9 +23,8 @@ def preprocessor(text):
     text = (re.sub('[\\W]+', ' ', text.lower()) + ''.join(emoticons).replace('-', ''))
     return text
 
-RANDOM_SEED = 42
-np.random.seed(RANDOM_SEED)
-torch.manual_seed(RANDOM_SEED)
+RANDOM_SEED = 100
+
 
 
 class ReviewData(TypedDict):
@@ -34,6 +33,8 @@ class ReviewData(TypedDict):
     train_data: DataLoader
     init_shape: int
 def load_review_data(subset: int = 0) -> ReviewData:
+    np.random.seed(RANDOM_SEED)
+    torch.manual_seed(RANDOM_SEED)
     df = pd.read_csv('movie_data.csv', encoding='utf-8')
     if subset > 0 and subset <= 50000:
         df = df.iloc[0:subset]

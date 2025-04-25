@@ -6,12 +6,13 @@ import sys
 class FNN:
 
 
-    def __init__(self, init_shape, learning_rate = .0001, weight_decay = 0):
+    def __init__(self, init_shape: int, learning_rate: float = .0001, weight_decay: float = 0,):
         self.learning_rate = learning_rate;
         self.weight_decay = weight_decay
         self.init_shape = init_shape
         self.model = self.init_model_()
         self.loss_function = torch.nn.BCELoss()
+
 
 
 
@@ -70,22 +71,10 @@ class FNN:
 
 
     def init_model_(self):
+
+            
         model = torch.nn.Sequential(
         torch.nn.Linear(self.init_shape, 64),
-        torch.nn.ReLU(),
-        torch.nn.Linear(64, 64),
-        torch.nn.ReLU(),
-        torch.nn.Linear(64, 64),
-        torch.nn.ReLU(),
-        torch.nn.Linear(64, 64),
-        torch.nn.ReLU(),
-        torch.nn.Linear(64, 64),
-        torch.nn.ReLU(),
-        torch.nn.Linear(64, 64),
-        torch.nn.ReLU(),
-        torch.nn.Linear(64, 64),
-        torch.nn.ReLU(),
-        torch.nn.Linear(64, 64),
         torch.nn.ReLU(),
         torch.nn.Linear(64, 64),
         torch.nn.ReLU(),
@@ -101,3 +90,5 @@ class FNN:
         torch.nn.Sigmoid()
     )
         return model
+    
+

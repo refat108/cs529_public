@@ -111,9 +111,7 @@ if __name__ == '__main__':
 
                 current_loss += loss.item()
 
-                if i % 500 == 499:
-                    print('Loss after mini-batch %5d: %.3f' % (i + 1, current_loss / 500))
-                    current_loss = 0.0
+               
         print("Training process has finished. Saving trained modell.")
 
         print("Starting Testing")
@@ -131,7 +129,7 @@ if __name__ == '__main__':
 
                 outputs = model(inputs)
 
-                _, predicted = torch.max(outputs.data, 1)
+                predicted = (outputs > .5).int()
 
                 total += targets.size(0)
                 correct += (predicted == targets).sum().item()
