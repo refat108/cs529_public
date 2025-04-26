@@ -1,5 +1,13 @@
-from nltk.corpus import stopwords
-from nltk.downloader import download
+"""
+CS529
+Adrien Clay
+
+Christopher Jarek
+
+Thomas Hynes
+
+Refat Mishuk
+"""
 from nltk.stem.porter import PorterStemmer
 from review_dataset import ReviewDataset
 import torch
@@ -11,7 +19,6 @@ import re
 from torch.utils.data import DataLoader
 from typing import TypedDict
 from nltk.corpus import stopwords
-
 stop = stopwords.words('english')
 
 

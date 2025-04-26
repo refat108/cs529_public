@@ -1,3 +1,13 @@
+"""
+CS529
+Adrien Clay
+
+Christopher Jarek
+
+Thomas Hynes
+
+Refat Mishuk
+"""
 import pyprind
 import pandas as pd
 import os

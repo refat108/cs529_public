@@ -1,3 +1,13 @@
+"""
+CS529
+Adrien Clay
+
+Christopher Jarek
+
+Thomas Hynes
+
+Refat Mishuk
+"""
 import torch
 from FNN import FNN
 from load_review_data import load_review_data

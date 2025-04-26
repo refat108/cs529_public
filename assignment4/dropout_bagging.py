@@ -1,3 +1,13 @@
+"""
+CS529
+Adrien Clay
+
+Christopher Jarek
+
+Thomas Hynes
+
+Refat Mishuk
+"""
 import torch
 from FNNWithDropout import FNNWithDropout
 from torch.utils.data import DataLoader, RandomSampler, Dataset

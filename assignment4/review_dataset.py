@@ -1,3 +1,13 @@
+"""
+CS529
+Adrien Clay
+
+Christopher Jarek
+
+Thomas Hynes
+
+Refat Mishuk
+"""
 from torch.utils.data import Dataset
 
 class ReviewDataset(Dataset):
