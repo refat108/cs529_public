@@ -5,27 +5,22 @@ from sklearn.model_selection import KFold
 from torch.utils.data import ConcatDataset, DataLoader
 import torch.nn as nn
 import os
+from review_dataset import ReviewDataset
+import time
 
 
-def run_kfold(k: int = 5, epochs: int = 50, num_samples: int = 5000):
+def run_kfold(train_dataset: ReviewDataset, test_dataset: ReviewDataset, init_shape: int, k: int = 5, epochs: int = 50, verbose: int = 0):
     try:
         os.mkdir("k_fold_models")
     except:
         pass
     k_folds = k
-    print("Loading Data...")
-    data = load_review_data(num_samples)
-    print("Data Loaded.")
 
-    # Load data as ReviewDatasets
-    # This way we can concat them and split using kfold
-    train_dataset = data['train_dataset']
-    test_dataset = data['test_dataset']
-    init_shape = data['init_shape']
 
     dataset = ConcatDataset([train_dataset, test_dataset])
 
     results = {}
+    time_costs = []
 
 
     kfold = KFold(n_splits=k_folds, shuffle=True)
@@ -39,19 +34,22 @@ def run_kfold(k: int = 5, epochs: int = 50, num_samples: int = 5000):
         train_subsampler = torch.utils.data.SubsetRandomSampler(train_ids)
         test_subsampler = torch.utils.data.SubsetRandomSampler(test_ids)
 
-        trainloader = DataLoader(dataset, sampler=train_subsampler)
-        testloader = DataLoader(dataset, sampler=test_subsampler)
+        trainloader = DataLoader(dataset, batch_size=128, sampler=train_subsampler)
+        testloader = DataLoader(dataset, batch_size=128, sampler=test_subsampler)
 
+
+        model = FNN(init_shape, learning_rate=.0001)
 
         
-        model = FNN(init_shape, learning_rate=.0001)
+
+
         model.reset_weights()
 
-        model.fit(trainloader, epochs=epochs, verbose=1)
 
+        model.fit(trainloader, epochs=epochs, verbose=verbose)
+        time_costs.append(model.train_time)
                
         print("Training process has finished. Saving trained model.")
-
         print("Starting Testing")
 
 
@@ -77,8 +75,4 @@ def run_kfold(k: int = 5, epochs: int = 50, num_samples: int = 5000):
     
     print(f'Average: {sum/len(results.items())} %')
 
-    return results
-
-if __name__ == '__main__':
-    run_kfold()
-    
+    return results, time_costs
