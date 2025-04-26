@@ -1,6 +1,6 @@
 import torch
 from FNN import FNN
-from load_review_data import load_review_datasets
+from load_review_data import load_review_data
 from sklearn.model_selection import KFold
 from torch.utils.data import ConcatDataset, DataLoader
 import torch.nn as nn
@@ -13,15 +13,14 @@ def run_kfold(k: int = 5, epochs: int = 50, num_samples: int = 5000):
     except:
         pass
     k_folds = k
-    num_epochs = epochs
     print("Loading Data...")
-    data = load_review_datasets(num_samples)
+    data = load_review_data(num_samples)
     print("Data Loaded.")
 
     # Load data as ReviewDatasets
     # This way we can concat them and split using kfold
-    train_dataset = data['train_data']
-    test_dataset = data['test_data']
+    train_dataset = data['train_dataset']
+    test_dataset = data['test_dataset']
     init_shape = data['init_shape']
 
     dataset = ConcatDataset([train_dataset, test_dataset])
@@ -40,14 +39,15 @@ def run_kfold(k: int = 5, epochs: int = 50, num_samples: int = 5000):
         train_subsampler = torch.utils.data.SubsetRandomSampler(train_ids)
         test_subsampler = torch.utils.data.SubsetRandomSampler(test_ids)
 
-        trainloader = DataLoader(dataset, batch_size=128, sampler=train_subsampler)
-        testloader = DataLoader(dataset, batch_size=128, sampler=test_subsampler)
+        trainloader = DataLoader(dataset, sampler=train_subsampler)
+        testloader = DataLoader(dataset, sampler=test_subsampler)
 
 
+        
         model = FNN(init_shape, learning_rate=.0001)
         model.reset_weights()
 
-        model.fit(trainloader, epochs=num_epochs, verbose=1)
+        model.fit(trainloader, epochs=epochs, verbose=1)
 
                
         print("Training process has finished. Saving trained model.")

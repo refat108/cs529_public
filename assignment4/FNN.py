@@ -59,25 +59,24 @@ class FNN:
 
     def predict(self, input: Tensor):
         output = self.model(input)
-        preds = (torch.sigmoid(output) > .5).float()
+        preds = torch.argmax(output, dim=1)
         return preds
     
     def evaluate(self, test_data: DataLoader):
-        size = len(test_data.dataset)
 
         self.model.eval()
         test_loss = 0
         correct = 0
-
+        total_samples = 0
         with torch.no_grad():
             for (x, y) in test_data:
                 output = self.model(x)
 
                 test_loss += self.loss_function(output, y)
                 pred = torch.argmax(output, dim=1)
-                correct += (pred == y).sum()
-        test_loss /= len(test_data.dataset)
-        accuracy = float(100. * correct / size)
+                correct += (pred == y).sum().item()
+                total_samples += x.size(0)
+        accuracy = float(100. * correct / total_samples)
         return accuracy
 
     def reset_weights(self):
@@ -93,10 +92,11 @@ class FNN:
         model = torch.nn.Sequential(
         torch.nn.Linear(self.init_shape, 64),
         torch.nn.ReLU(),
+        torch.nn.Linear(64, 64),
+        torch.nn.ReLU(),
         torch.nn.Linear(64, 32),
         torch.nn.ReLU(),
         torch.nn.Linear(32, 2),
-        torch.nn.Softmax(dim=1)
         )
         return model
     
