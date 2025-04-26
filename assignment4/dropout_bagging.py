@@ -22,7 +22,7 @@ class DropoutBagging:
         self.train_time = 0
 
 
-    def evaluateModel(self, train_data: DataLoader, test_data: DataLoader, init_shape: int, epochs, verbose):
+    def train_model(self, train_data: DataLoader, test_data: DataLoader, init_shape: int, epochs, verbose):
         model = FNNWithDropout(init_shape=init_shape, learning_rate=self.learning_rate, weight_decay=self.weight_decay, dropout_prob=self.dropout_prob)
 
         model.fit(train_data, verbose=verbose, epochs=epochs)
@@ -52,7 +52,7 @@ class DropoutBagging:
 
             trainloader = DataLoader(dataset=train_dataset, batch_size=128, sampler=train_sampler)
             
-            model, accuracy = self.evaluateModel(trainloader, testloader, init_shape, epochs, verbose)
+            model, accuracy = self.train_model(trainloader, testloader, init_shape, epochs, verbose)
             self.models.append(model)
             self.scores.append(accuracy)
 
