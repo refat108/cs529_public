@@ -27,13 +27,11 @@ class Agent:
             # Get the action with the max q value
             # will initialize to the first available if none
             # after that, get the greater value
-            max_q = None
-            next_action = None
+            q_map = {}
             for action in available_actions:
                 q_value = self.q_table[state][action]
-                
-                if  max_q is None or q_value > max_q:
-                    next_action = action
+                q_map[action] = q_value
+            next_action = max(q_map, key=q_map.get)
         return next_action
 
     def max_q(self, state) -> float:
@@ -43,4 +41,4 @@ class Agent:
     def update(self, current_state: tuple[int, int], next_state: tuple[int,int], reward: float, action: str):
         max_q = self.max_q(next_state)
         current_q = self.q_table[current_state][action]
-        self.q_table[current_state][action] = current_q + self.learning_rate * (reward + self.gamma * max_q)
+        self.q_table[current_state][action] = current_q + self.learning_rate * (reward + self.gamma * max_q - current_q)

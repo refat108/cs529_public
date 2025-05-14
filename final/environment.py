@@ -10,7 +10,7 @@ class Environment:
 
     def __init__(self, image_path: str = 'map1.bmp', size=(120,120), target = None, starting_position = (0,0)):
         self.image_path = image_path
-        self.map = load_map(image_path)
+        self.map = load_map(image_path, size)
         self.states = []
         self.allowed_states = []
         self.start = starting_position
@@ -78,14 +78,16 @@ class Environment:
 
     def move(self, state: tuple[int, int], action: str):
         (x, y) = state
-
+        print("X,Y", x, y)
         x += ACTIONS[action][0]
         y += ACTIONS[action][1]
-        
+        print("X,Y", x, y)
         self.agent_position = (x, y)
-        distance = np.linalg.norm(np.subtract(self.target, self.agent_position))
-        new_distance = np.linalg.norm(np.subtract(self.target, (x, y)))
-
+        distance = np.sqrt(np.sum(np.subtract(self.agent_position, self.target)**2))
+        print("Distance", distance)
+        print("TARGET", self.target)
+        new_distance = np.linalg.norm(np.subtract())
+        print("New Distance", new_distance)
         self.agent_position = (x, y)
         reward = new_distance - distance
         return reward
