@@ -3,7 +3,7 @@ import numpy as np
 from agent import Agent
 from shortestpath import load_map
 
-ACTIONS = { 'up': (0, 1), 'down': (0, -1), 'left': (-1, 0), 'right': (1, 0)}
+ACTIONS = { 'down': (0, 1), 'up': (0, -1), 'left': (-1, 0), 'right': (1, 0)}
 
 class Environment:
 
@@ -24,6 +24,7 @@ class Environment:
         self.y_max = size[0] - 1
         self.x_max = size[1] - 1
         # Init to the other end of the map
+        # 120, 120, start = (0, 0), target = (119, 119)
         self.target = (size[0] - 1, size[1] - 1) if target is None else target
         
     def reset(self):

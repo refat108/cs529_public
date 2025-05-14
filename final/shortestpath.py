@@ -30,7 +30,7 @@ def print_abstract_map(abstracted_map):
         print(''.join('#' if cell else '.' for cell in row))
 
 if __name__ == '__main__':
-    image_path = 'final\map1.bmp'
+    image_path = 'map1.bmp'
     new_size = (120, 120)
 
     abstracted_map = load_map(image_path, new_size)

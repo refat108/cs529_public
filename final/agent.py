@@ -8,6 +8,8 @@ class Agent:
 
         self.q_table = {}
         # init q_table to store q values for actions at index [state]
+
+        # self.q_table[(0,0)] = {...}
         for state in states:
             self.q_table[state] = {
                 'up': 0,
