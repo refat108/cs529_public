@@ -1,6 +1,8 @@
 from tqdm import tqdm
 from environment import Environment
 from agent import Agent
+import numpy as np
+import matplotlib.pyplot as plt
 
 
 
@@ -12,6 +14,7 @@ def run_learning():
 
     total_target_hits = 0
     total_reward = 0
+    rewards = []
     with tqdm(total=iterations) as pbar:
         for i in range(iterations):
 
@@ -22,8 +25,9 @@ def run_learning():
                 available_actions = environment.get_available_actions()
                 action = agent.get_action(current_position, available_actions=available_actions)
 
-                reward = environment.move(current_position, action)
-                print(reward)
+                environment.move(current_position, action)
+                reward = environment.calculate_reward()
+                rewards.append(rewards)
                 total_reward += reward
                 agent.update(current_position, environment.agent_position, reward, action)
                 if environment.hit_target():
@@ -34,6 +38,9 @@ def run_learning():
 
             if i % 100 == 0:
                 pbar.set_description(f"Total Reward: {total_reward} | Total Target Hits: {total_target_hits}")
+    trajectory = environment.test_agent(agent)
 
+    plt.plot(*zip(*trajectory))
+    plt.show()
 if __name__ == '__main__':
     run_learning()

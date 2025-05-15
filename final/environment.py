@@ -74,20 +74,32 @@ class Environment:
                 available_actions.append(action)
         return available_actions
 
-    
+    def calculate_reward(self):
+        distance = np.linalg.norm(np.subtract(self.agent_position, self.target))
+        final = (1 / (1 + distance)) * 10
+        return final
 
     def move(self, state: tuple[int, int], action: str):
         (x, y) = state
-        print("X,Y", x, y)
         x += ACTIONS[action][0]
         y += ACTIONS[action][1]
-        print("X,Y", x, y)
         self.agent_position = (x, y)
-        distance = np.sqrt(np.sum(np.subtract(self.agent_position, self.target)**2))
-        print("Distance", distance)
-        print("TARGET", self.target)
-        new_distance = np.linalg.norm(np.subtract())
-        print("New Distance", new_distance)
-        self.agent_position = (x, y)
-        reward = new_distance - distance
-        return reward
+
+    
+    def test_agent(self, learned_agent: Agent):
+        learned_agent.epsilon = 0
+        self.reset()
+        steps = 0
+        trajectory = []
+        for i in range(10000):
+            current_position = self.agent_position
+            available_actions = self.get_available_actions()
+            action = learned_agent.get_action(current_position, available_actions=available_actions)
+
+            self.move(current_position, action)
+            trajectory.append(self.agent_position)
+            if self.hit_target():
+                print("Agent hit target in", steps, "steps")
+                break
+            steps += 1
+        return trajectory
