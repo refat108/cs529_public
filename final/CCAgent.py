@@ -1,7 +1,7 @@
 import numpy as np
 from SystemState import SystemState
 
-class Agent:
+class CCAgent:
 
     def __init__(self, x: list[float], v: list[float], learning_rate = .1, gamma=.9, epsilon=0.2, control_inputs: list[float] = [], size: int = 21):
         self.gamma = gamma

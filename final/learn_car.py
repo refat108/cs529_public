@@ -1,5 +1,5 @@
 from Car import Car
-from Agent import Agent
+from CCAgent import CCAgent
 import numpy as np
 import matplotlib.pyplot as plt
 from tqdm import tqdm
@@ -15,7 +15,7 @@ def run_learning(bound: int = 5, size=21, learning_rate: float = .1, gamma: floa
     v = np.linspace(-BOUND, BOUND, size)
 
     control_inputs = np.array([-5, -1, -.1, -.01, -.001, -.0001, 0, .0001, .001, .01, .1, 1, 5])
-    driver = Agent(x=x, v=v, learning_rate=learning_rate, control_inputs=control_inputs, epsilon=epsilon, gamma=gamma)
+    driver = CCAgent(x=x, v=v, learning_rate=learning_rate, control_inputs=control_inputs, epsilon=epsilon, gamma=gamma)
     car = Car(x=x, v=v, boundary=BOUND)
 
     avg_rewards = []

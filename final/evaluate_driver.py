@@ -1,13 +1,13 @@
 from Car import Car
-from Agent import Agent
+from CCAgent import CCAgent
 import numpy as np
 import sys
-def evaluate_driver(driver: Agent, num_evals: int = 5):
+def evaluate_driver(driver: CCAgent, num_evals: int = 5):
     trials = 1000
 
     scores = []
     results = []
-    for i in range(num_evals):
+    for _ in range(num_evals):
         successes = 0
         for i in range(trials):
             car = Car(x=driver.x, v=driver.v)

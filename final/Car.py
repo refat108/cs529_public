@@ -1,7 +1,7 @@
 import numpy as np
 from scipy.integrate import odeint
 from SystemState import SystemState
-from Agent import Agent
+from CCAgent import CCAgent
 
 class Car:
 
@@ -45,6 +45,7 @@ class Car:
         y = odeint(self._ode_model, (state.x, state.v), self.steps, args=((u_i,)))
         next_x = y[-1][0]
         next_v = y[-1][1]
+        # Clip the state to the boundaries
         if next_x > 5:
             next_x = 5
         elif next_x < -5:
@@ -118,7 +119,7 @@ class Car:
         '''
         return self._position
     
-    def learned_park_car(self, driver: Agent):
+    def learned_park_car(self, driver: CCAgent):
         steps = 0
         MAX_STEPS = 1000
         x_trajectory = []
