@@ -31,7 +31,6 @@ class Environment:
         self.agent_position = self.start
 
     def should_continue(self):
- 
         if self.hit_target():
             return False
         return True
